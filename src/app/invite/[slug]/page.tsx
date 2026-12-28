@@ -17,10 +17,12 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const result = await resolvePublicEvent(slug);
-  if (result.status !== "ok") return { title: "Invitation" };
+  if (result.status !== "ok") return { title: "Invitation", robots: { index: false } };
   return {
     title: result.event.title,
     description: `You're invited: ${result.event.title}`,
+    // Only events the host made public may appear in search results.
+    ...(result.event.visibility === "PUBLIC" ? {} : { robots: { index: false } }),
   };
 }
 
@@ -75,6 +77,7 @@ export default async function PublicInvitationPage({ params, searchParams }: Pag
           type: event.eventType.key,
           startAt: event.startAt,
           endAt: event.endAt,
+          timezone: event.timezone,
           venueName: event.venueName,
           venueAddress: event.venueAddress,
           venueLat: event.venueLat,

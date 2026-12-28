@@ -33,7 +33,7 @@ const FAQS = [
   },
 ];
 
-export function FAQ() {
+export function FAQ({ items = FAQS }: { items?: { question: string; answer: string }[] }) {
   return (
     <section id="faq" className="mx-auto max-w-4xl px-4 py-24 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl text-center">
@@ -44,7 +44,7 @@ export function FAQ() {
       </div>
 
       <Accordion type="single" collapsible className="mt-12">
-        {FAQS.map((faq, i) => (
+        {items.map((faq, i) => (
           <AccordionItem key={faq.question} value={`item-${i}`}>
             <AccordionTrigger className="text-left font-display text-base">
               {faq.question}

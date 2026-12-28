@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Great_Vibes, Manrope } from "next/font/google";
 import "./globals.css";
+import { brand, brandKey, isSiamsil } from "@/lib/brand";
 import { AppProviders } from "@/components/providers/app-providers";
 
 const playfair = Playfair_Display({
@@ -10,7 +11,7 @@ const playfair = Playfair_Display({
 });
 
 const script = Great_Vibes({
-  variable: "--font-script",
+  variable: "--font-great-vibes",
   subsets: ["latin"],
   weight: "400",
 });
@@ -23,11 +24,11 @@ const sansModern = Manrope({
 
 export const metadata: Metadata = {
   title: {
-    default: "OLBOS DESIGN — Create. Design. Celebrate.",
-    template: "%s · OLBOS DESIGN",
+    default: `${brand.name} — ${brand.tagline}`,
+    template: `%s · ${brand.name}`,
   },
-  description:
-    "OLBOS DESIGN is a premium event and digital invitation platform for weddings, birthdays, conferences, churches, graduations, and more.",
+  description: brand.description,
+  icons: { icon: isSiamsil ? "/brand/siamsil-mark.svg" : "/favicon.ico" },
 };
 
 export default function RootLayout({
@@ -38,6 +39,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-brand={brandKey}
       suppressHydrationWarning
       className={`${playfair.variable} ${script.variable} ${sansModern.variable} h-full antialiased`}
     >

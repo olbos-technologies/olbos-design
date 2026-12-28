@@ -70,7 +70,7 @@ export async function submitRsvp(eventSlug: string, input: RsvpSubmitPayload) {
 async function sendRsvpConfirmationEmail(params: {
   to: string;
   guestName: string;
-  event: { title: string; startAt: Date; venueName: string | null };
+  event: { title: string; startAt: Date; timezone: string; venueName: string | null };
   status: string;
 }) {
   const { to, guestName, event, status } = params;
@@ -85,7 +85,7 @@ async function sendRsvpConfirmationEmail(params: {
       "",
       `Thanks for responding to ${event.title}. Your RSVP status: ${statusLabel}.`,
       "",
-      `When: ${formatDateRange(event.startAt)}`,
+      `When: ${formatDateRange(event.startAt, null, event.timezone)}`,
       event.venueName ? `Where: ${event.venueName}` : null,
       "",
       "We look forward to celebrating with you!",

@@ -20,6 +20,7 @@ export interface EventSummary {
   visibility: string;
   startAt: string;
   endAt: string | null;
+  timezone: string;
   venueName: string | null;
   venueAddress: string | null;
   _count?: { guests: number; media?: number };

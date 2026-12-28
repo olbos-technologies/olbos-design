@@ -120,6 +120,12 @@ The `Dockerfile` uses Next.js's `output: "standalone"` build for a minimal
 runtime image. You still need a real Postgres, Redis, and S3-compatible bucket
 in production — `docker-compose.yml` is for local development only.
 
+### Siamsil Invite
+
+The same code also builds **Siamsil Invite** when `NEXT_PUBLIC_BRAND=siamsil` is set at build time.
+The names, wording and switches are in `src/lib/brand.ts`. See
+[docs/SIAMSIL_INVITE.md](docs/SIAMSIL_INVITE.md) for the server setup.
+
 ### Vercel
 
 The app deploys to Vercel as a standard Next.js app. Set all the environment

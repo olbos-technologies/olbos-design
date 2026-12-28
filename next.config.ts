@@ -9,6 +9,32 @@ const REMOTE_IMAGE_HOSTS = [
   { protocol: "https", hostname: "lh3.googleusercontent.com", port: "" },
 ] as const;
 
+// Photos go straight from the browser to storage, so its address must be allowed too.
+// Read at build time: set S3_ENDPOINT, S3_BUCKET and S3_PUBLIC_URL before building.
+function originOf(value: string | undefined) {
+  try {
+    return value ? new URL(value) : null;
+  } catch {
+    return null;
+  }
+}
+const endpoint = originOf(process.env.S3_ENDPOINT);
+const publicMedia = originOf(process.env.S3_PUBLIC_URL);
+const bucketHost =
+  endpoint && process.env.S3_BUCKET && process.env.S3_FORCE_PATH_STYLE !== "true"
+    ? originOf(`${endpoint.protocol}//${process.env.S3_BUCKET}.${endpoint.host}`)
+    : null;
+const storageUrls = [endpoint, bucketHost, publicMedia].filter((u): u is URL => u !== null);
+const STORAGE_ORIGINS = [...new Set(storageUrls.map((u) => u.origin))];
+const IMAGE_HOSTS = [
+  ...REMOTE_IMAGE_HOSTS,
+  ...storageUrls.map((u) => ({
+    protocol: u.protocol === "http:" ? ("http" as const) : ("https" as const),
+    hostname: u.hostname,
+    port: u.port,
+  })),
+];
+
 const isDev = process.env.NODE_ENV !== "production";
 
 const CSP = [
@@ -20,8 +46,8 @@ const CSP = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
-  `img-src 'self' data: blob: ${REMOTE_IMAGE_HOSTS.map((h) => `${h.protocol}://${h.hostname}${h.port ? `:${h.port}` : ""}`).join(" ")}`,
-  "connect-src 'self'",
+  `img-src 'self' data: blob: ${IMAGE_HOSTS.map((h) => `${h.protocol}://${h.hostname}${h.port ? `:${h.port}` : ""}`).join(" ")}`,
+  `connect-src 'self' http://localhost:9000 https://*.amazonaws.com ${STORAGE_ORIGINS.join(" ")}`.trim(),
   // The venue map embeds Google Maps in an iframe; nothing else needs framing.
   "frame-src https://www.google.com",
   "frame-ancestors 'none'",
@@ -43,7 +69,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname),
   images: {
-    remotePatterns: REMOTE_IMAGE_HOSTS.map(({ protocol, hostname, port }) => ({
+    remotePatterns: IMAGE_HOSTS.map(({ protocol, hostname, port }) => ({
       protocol,
       hostname,
       ...(port ? { port } : {}),

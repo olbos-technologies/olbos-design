@@ -38,7 +38,7 @@
   --cream: oklch(0.98 0.012 85);
 
   --font-serif: var(--font-playfair);
-  --font-script: var(--font-script);
+  --font-script: var(--font-great-vibes);
   --font-sans: var(--font-sans-modern);
 
   --chart-1: var(--champagne);
@@ -80,6 +80,47 @@
   --cream: oklch(0.24 0.01 80);
 }
 
+/* Siamsil Invite: navy, white and gold. Gold text is darkened in light mode so it stays readable. */
+[data-brand="siamsil"] {
+  --background: #fbfaf7;
+  --foreground: #0d1f42;
+  --card: #ffffff;
+  --card-foreground: #0d1f42;
+  --popover: #ffffff;
+  --popover-foreground: #0d1f42;
+  --primary: #0d1f42;
+  --primary-foreground: #ffffff;
+  --secondary: #eceff6;
+  --secondary-foreground: #0d1f42;
+  --muted: #eef0f5;
+  --muted-foreground: #4d5a75;
+  --border: #d9deea;
+  --input: #c6cede;
+  --ring: #0d1f42;
+  --champagne: #8f6b0e;
+  --rose-gold: #b4453a;
+}
+
+[data-brand="siamsil"].dark {
+  --background: #0a1730;
+  --foreground: #f4f6fb;
+  --card: #10234a;
+  --card-foreground: #f4f6fb;
+  --popover: #10234a;
+  --popover-foreground: #f4f6fb;
+  --primary: #d5a023;
+  --primary-foreground: #0d1f42;
+  --secondary: #1a3059;
+  --secondary-foreground: #f4f6fb;
+  --muted: #162b54;
+  --muted-foreground: #b4c0d8;
+  --border: #29406d;
+  --input: #35507f;
+  --ring: #d5a023;
+  --champagne: #dcae3f;
+  --rose-gold: #d9776c;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -114,7 +155,7 @@
   --color-chart-5: var(--chart-5);
 
   --font-serif: var(--font-serif);
-  --font-script: var(--font-script);
+  --font-script: var(--font-great-vibes);
   --font-sans: var(--font-sans);
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -255,4 +296,11 @@
     background-clip: text;
     color: transparent;
   }
+}
+
+/* The pale middle of the gold gradient disappears on Siamsil Invite's light background. */
+[data-brand="siamsil"]:not(.dark) .text-gradient-gold {
+  background: none;
+  color: var(--champagne);
+  -webkit-text-fill-color: currentColor;
 }

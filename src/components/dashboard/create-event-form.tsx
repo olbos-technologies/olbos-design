@@ -18,13 +18,8 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { toLocalInputValue } from "@/lib/format";
 import { cn } from "@/lib/utils";
-
-function toLocalInputValue(date: Date) {
-  const offset = date.getTimezoneOffset();
-  const local = new Date(date.getTime() - offset * 60_000);
-  return local.toISOString().slice(0, 16);
-}
 
 export function CreateEventForm() {
   const router = useRouter();
@@ -68,7 +63,7 @@ export function CreateEventForm() {
             <FormItem>
               <FormLabel>Event title</FormLabel>
               <FormControl>
-                <Input placeholder="Amara & Kofi's Wedding" {...field} />
+                <Input placeholder="Esther & David's Wedding" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

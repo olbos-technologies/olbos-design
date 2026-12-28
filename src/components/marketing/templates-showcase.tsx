@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { isSiamsil } from "@/lib/brand";
 import { TEMPLATE_DEFINITIONS } from "@/lib/templates";
+import { TemplatePicture } from "@/components/marketing/template-picture";
 import { Badge } from "@/components/ui/badge";
 
 export function TemplatesShowcase() {
@@ -19,18 +21,22 @@ export function TemplatesShowcase() {
         </p>
       </div>
 
-      <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {TEMPLATE_DEFINITIONS.map((template) => (
           <div
             key={template.key}
             className="group overflow-hidden rounded-xl border border-border/60 bg-card transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-champagne/10"
           >
             <Link href={`/signup?template=${template.key}`} className="block">
-              <div
-                className="aspect-[3/4] w-full"
-                style={{ background: template.swatch }}
-                aria-hidden
-              />
+              {isSiamsil ? (
+                <TemplatePicture templateKey={template.key} />
+              ) : (
+                <div
+                  className="aspect-[3/4] w-full"
+                  style={{ background: template.swatch }}
+                  aria-hidden
+                />
+              )}
               <div className="p-4">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-display text-base font-semibold">{template.name}</h3>
@@ -62,8 +68,8 @@ export function TemplatesShowcase() {
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
         <p className="text-center text-sm text-muted-foreground">
-          {TEMPLATE_DEFINITIONS.length} templates available today &mdash; more design collections
-          ship every month.
+          {TEMPLATE_DEFINITIONS.length} templates available today
+          {!isSiamsil && <> &mdash; more design collections ship every month</>}.
         </p>
       </div>
     </section>

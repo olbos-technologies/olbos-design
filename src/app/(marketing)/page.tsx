@@ -1,3 +1,5 @@
+import { isSiamsil } from "@/lib/brand";
+import { SiamsilHome } from "@/components/marketing/siamsil/siamsil-home";
 import { Hero } from "@/components/marketing/hero";
 import { TemplatesShowcase } from "@/components/marketing/templates-showcase";
 import { Features } from "@/components/marketing/features";
@@ -7,6 +9,8 @@ import { FAQ } from "@/components/marketing/faq";
 import { ContactSection } from "@/components/marketing/contact-section";
 
 export default function Home() {
+  if (isSiamsil) return <SiamsilHome />;
+
   return (
     <>
       <Hero />

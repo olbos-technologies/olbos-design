@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Copy, ExternalLink, QrCode, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { updateEventSchema, EVENT_VISIBILITIES, type UpdateEventInput } from "@/validations/event";
-import { titleCase } from "@/lib/format";
+import { titleCase, toLocalInputValue } from "@/lib/format";
 import { useDeleteEvent, useUpdateEvent, type EventDetail } from "@/hooks/use-events";
 import { InviteQr } from "@/components/dashboard/invite-qr";
 import { EventTypeSelect } from "@/components/dashboard/event-type-select";
@@ -42,6 +42,7 @@ export function EventOverview({ event }: { event: EventDetail }) {
     defaultValues: {
       title: event.title,
       eventTypeKey: event.eventType.key,
+      startAt: event.startAt,
       venueName: event.venueName ?? "",
       venueAddress: event.venueAddress ?? "",
       visibility: event.visibility as UpdateEventInput["visibility"],
@@ -52,6 +53,7 @@ export function EventOverview({ event }: { event: EventDetail }) {
     form.reset({
       title: event.title,
       eventTypeKey: event.eventType.key,
+      startAt: event.startAt,
       venueName: event.venueName ?? "",
       venueAddress: event.venueAddress ?? "",
       visibility: event.visibility as UpdateEventInput["visibility"],
@@ -65,7 +67,15 @@ export function EventOverview({ event }: { event: EventDetail }) {
 
   async function onSubmit(values: UpdateEventInput) {
     try {
-      await updateEvent.mutateAsync(values);
+      // The date box works in this device's time, so the zone is saved only when the date changed.
+      const { startAt, ...rest } = values;
+      const moved =
+        new Date(startAt as string).getTime() !== new Date(event.startAt).getTime();
+      await updateEvent.mutateAsync(
+        moved
+          ? { ...rest, startAt, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+          : rest,
+      );
       toast.success("Event settings saved");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not save changes");
@@ -97,6 +107,28 @@ export function EventOverview({ event }: { event: EventDetail }) {
               <FormItem>
                 <FormLabel>Event type</FormLabel>
                 <EventTypeSelect value={field.value} onChange={field.onChange} />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="startAt"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Date &amp; time</FormLabel>
+                <FormControl>
+                  <Input
+                    type="datetime-local"
+                    required
+                    value={toLocalInputValue(new Date(field.value as string))}
+                    onChange={(e) => {
+                      if (e.target.value) field.onChange(new Date(e.target.value).toISOString());
+                    }}
+                  />
+                </FormControl>
+                <p className="text-xs text-muted-foreground">Shown in this device&apos;s time zone.</p>
                 <FormMessage />
               </FormItem>
             )}
