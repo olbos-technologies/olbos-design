@@ -19,9 +19,34 @@ Give it its own copies of these. Do not share them with the live Siamsil Literat
 
 ## 2. DNS
 
-Add an `A` record named `invite` that points to the server, next to the other siamsil.org records.
+In Cloudflare, add an `A` record named `invite` with the same IPv4 address as `siamsil.org`, set to
+**DNS only** (grey cloud) so Coolify can get its certificate.
 
-## 3. Coolify
+## 3. Photo storage (Cloudflare R2)
+
+1. Create a **new** bucket named `siamsil-invite`. Never use the bucket that holds the private language
+   data: everything in this one is public.
+2. Under the bucket's settings, connect the custom domain `photos.siamsil.org`.
+3. Add this CORS policy:
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://invite.siamsil.org"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["content-type"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+4. Create an API token with **Object Read & Write** for this bucket only. Put its two keys straight into
+   Coolify.
+
+## 4. Coolify
+
+Create a PostgreSQL 16 database and a Redis database for this app. Leave both private and copy their
+**internal** addresses. Turn on scheduled backups for PostgreSQL.
 
 Create a new application from this repository with the `Dockerfile` build pack, port `3000` and the
 domain `https://invite.siamsil.org`.
@@ -31,10 +56,10 @@ Set these as **build and runtime** variables, because they become part of the bu
 ```
 NEXT_PUBLIC_BRAND=siamsil
 NEXT_PUBLIC_APP_URL=https://invite.siamsil.org
-S3_ENDPOINT=...
+S3_ENDPOINT=https://<account id>.r2.cloudflarestorage.com
 S3_BUCKET=siamsil-invite
-S3_PUBLIC_URL=...
-S3_FORCE_PATH_STYLE=true or false, as the storage company says
+S3_PUBLIC_URL=https://photos.siamsil.org
+S3_FORCE_PATH_STYLE=true
 ```
 
 Set these as **runtime only** variables. Enter secrets in Coolify, never in this repository:
@@ -44,7 +69,8 @@ DATABASE_URL, REDIS_URL
 BETTER_AUTH_URL=https://invite.siamsil.org
 BETTER_AUTH_SECRET          openssl rand -base64 32
 QR_SIGNING_SECRET           openssl rand -hex 32  (never change it later: it signs the guests' QR codes)
-S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY
+S3_REGION=auto
+S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY
 RESEND_API_KEY
 RESEND_FROM_EMAIL="Siamsil Invite <info@siamsil.org>"
 CONTACT_INBOX_EMAIL=info@siamsil.org
@@ -52,17 +78,27 @@ CONTACT_INBOX_EMAIL=info@siamsil.org
 
 Leave the Stripe variables empty. The Google button appears only when both Google variables are set.
 
-## 4. Prepare the database
+## 5. Prepare the database
 
 Run this once before the first start, and again when a new migration is merged. It creates the
-tables, event types, colors and sample invitations. It is safe to run twice.
+tables, event types, colors and sample invitations. It is safe to run twice. Run it in a terminal on the
+server. The second line waits for the internal PostgreSQL address and does not show or save it.
 
 ```bash
-docker build --target setup -t siamsil-invite-setup --build-arg NEXT_PUBLIC_BRAND=siamsil .
-docker run --rm --network <the Coolify network> -e DATABASE_URL -e NEXT_PUBLIC_BRAND=siamsil siamsil-invite-setup
+docker build --target setup -t siamsil-invite-setup --build-arg NEXT_PUBLIC_BRAND=siamsil https://github.com/olbos-technologies/olbos-design.git#main
 ```
 
-## 5. Check before telling anyone
+```bash
+read -rs DATABASE_URL && export DATABASE_URL
+```
+
+```bash
+docker run --rm --network coolify -e DATABASE_URL -e NEXT_PUBLIC_BRAND=siamsil siamsil-invite-setup
+```
+
+`coolify` is the usual network name. If the database is on another one, use that name.
+
+## 6. Check before telling anyone
 
 1. Create an account, make an event, add a photo and publish it. Delete a test event and check that its photo address stops working.
 2. Open the link on a phone and reply. Check that the confirmation email arrives.
