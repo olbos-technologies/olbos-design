@@ -1,7 +1,9 @@
 import "server-only";
+import { randomUUID } from "crypto";
 import { db } from "@/lib/db";
 import { slugify, randomSuffix } from "@/lib/slug";
 import { hashPassword } from "@/lib/password";
+import { copyPhotos, deleteEventPhotos, discardCopies, galleryOf } from "@/server/photo-service";
 import { requireUser, requireEventAccess } from "@/server/auth-helpers";
 import type { CreateEventPayload, UpdateEventPayload } from "@/validations/event";
 import { getTemplateDefinition } from "@/lib/templates";
@@ -142,6 +144,15 @@ export async function updateEvent(eventId: string, input: UpdateEventPayload) {
 
 export async function deleteEvent(eventId: string) {
   const { event } = await requireEventAccess(eventId);
+  // Photos first. If storage can't be reached the event stays, so the host can try again
+  // instead of leaving photos online with nothing left to delete them from.
+  await deleteEventPhotos(event.id, [
+    ...galleryOf(
+      (await db.invitation.findUnique({ where: { eventId: event.id }, select: { content: true } }))
+        ?.content,
+    ),
+    event.coverImageUrl,
+  ]);
   await db.event.delete({ where: { id: event.id } });
 }
 
@@ -164,35 +175,50 @@ export async function duplicateEvent(eventId: string) {
 
   const slug = await generateUniqueSlug(`${original.title}-copy`);
 
-  return db.event.create({
-    data: {
-      hostId: original.hostId,
-      organizationId: original.organizationId,
-      title: `${original.title} (Copy)`,
-      eventTypeId: original.eventTypeId,
-      slug,
-      startAt: original.startAt,
-      endAt: original.endAt,
-      timezone: original.timezone,
-      venueName: original.venueName,
-      venueAddress: original.venueAddress,
-      venueLat: original.venueLat,
-      venueLng: original.venueLng,
-      coverImageUrl: original.coverImageUrl,
-      status: "DRAFT",
-      ...(original.invitation
-        ? {
-            invitation: {
-              create: {
-                templateId: original.invitation.templateId,
-                themeId: original.invitation.themeId,
-                content: original.invitation.content as object,
-                theme: original.invitation.theme as object,
-                musicUrl: original.invitation.musicUrl,
+  // The copy gets its own photos, so deleting one event never breaks the other.
+  const id = randomUUID().replaceAll("-", "");
+  const gallery = galleryOf(original.invitation?.content);
+  const copies = await copyPhotos([...gallery, original.coverImageUrl], id);
+  const copied = (url: string) => copies.get(url) ?? url;
+
+  try {
+    return await db.event.create({
+      data: {
+        id,
+        hostId: original.hostId,
+        organizationId: original.organizationId,
+        title: `${original.title} (Copy)`,
+        eventTypeId: original.eventTypeId,
+        slug,
+        startAt: original.startAt,
+        endAt: original.endAt,
+        timezone: original.timezone,
+        venueName: original.venueName,
+        venueAddress: original.venueAddress,
+        venueLat: original.venueLat,
+        venueLng: original.venueLng,
+        coverImageUrl: original.coverImageUrl && copied(original.coverImageUrl),
+        status: "DRAFT",
+        ...(original.invitation
+          ? {
+              invitation: {
+                create: {
+                  templateId: original.invitation.templateId,
+                  themeId: original.invitation.themeId,
+                  content: {
+                    ...(original.invitation.content as object),
+                    galleryUrls: gallery.map(copied),
+                  },
+                  theme: original.invitation.theme as object,
+                  musicUrl: original.invitation.musicUrl,
+                },
               },
-            },
-          }
-        : {}),
-    },
-  });
+            }
+          : {}),
+      },
+    });
+  } catch (error) {
+    await discardCopies([...copies.values()]);
+    throw error;
+  }
 }

@@ -4,6 +4,7 @@ import { UnauthorizedError, ForbiddenError } from "@/server/auth-helpers";
 import { CheckInError } from "@/server/checkin-service";
 import { BillingError } from "@/server/billing-service";
 import { EventTypeError } from "@/server/event-service";
+import { PhotoStorageError } from "@/server/photo-service";
 import { ThemeError } from "@/server/theme-service";
 
 export function handleApiError(error: unknown) {
@@ -24,6 +25,9 @@ export function handleApiError(error: unknown) {
   }
   if (error instanceof ThemeError) {
     return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+  if (error instanceof PhotoStorageError) {
+    return NextResponse.json({ error: error.message }, { status: 503 });
   }
   if (error instanceof ZodError) {
     return NextResponse.json({ error: error.issues[0]?.message ?? "Invalid input" }, { status: 400 });

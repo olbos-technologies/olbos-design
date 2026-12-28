@@ -8,11 +8,11 @@ import { Button } from "@/components/ui/button";
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 export function ImageUploader({
-  folder,
+  eventId,
   label = "Upload image",
   onUploaded,
 }: {
-  folder: "events" | "guests" | "avatars";
+  eventId: string;
   label?: string;
   onUploaded: (publicUrl: string) => void;
 }) {
@@ -34,7 +34,7 @@ export function ImageUploader({
       const res = await fetch("/api/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ folder, contentType: file.type }),
+        body: JSON.stringify({ eventId, contentType: file.type }),
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? "Upload failed");

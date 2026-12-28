@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         <li>If a host signs in with Google, Google shares their name, email address and picture with us.</li>
       </ul>
       <h2>Keeping and removing information</h2>
-      <p>We keep an event until its host deletes it. Deleting it removes the invitation, guest list and replies from our database. Photos are not removed automatically, so write to us to have them deleted. Backup copies can last a little longer.</p>
+      <p>We keep an event until its host deletes it. Deleting it removes the invitation, guest list, replies and photos. A photo taken out of an invitation is deleted when the host saves the change. Backup copies, and copies saved by a browser, can last a little longer.</p>
       <p>To see, correct or remove your information, or to close your account, email {email}.</p>
       <h2>Children</h2>
       <p>Accounts are for people aged 18 or over. A parent or guardian should reply for a child.</p>
