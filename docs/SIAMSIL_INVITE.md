@@ -15,7 +15,7 @@ Give it its own copies of these. Do not share them with the live Siamsil Literat
 | PostgreSQL 16 | Accounts, events, guests and replies. Turn on daily backups. |
 | Redis 7 | Limits repeated requests. Replies fail if it is down. |
 | S3-compatible storage | Photos. The bucket must allow public reading, and uploads (`PUT`) from `https://invite.siamsil.org` in its CORS settings. |
-| Resend account | Reply confirmations and the contact form. Verify `siamsil.org` there first. |
+| Resend account | Password resets, reply confirmations and the contact form. Verify `siamsil.org` there first. |
 
 ## 2. DNS
 
@@ -66,13 +66,13 @@ docker run --rm --network <the Coolify network> -e DATABASE_URL -e NEXT_PUBLIC_B
 
 1. Create an account, make an event, add a photo and publish it.
 2. Open the link on a phone and reply. Check that the confirmation email arrives.
-3. Send a message through the contact form and check that it arrives.
-4. Check that the map shows, and scan a guest's QR code at `/checkin`.
-5. Restore a database backup somewhere else once, to prove it works.
+3. Sign out, choose "Forgot password?" and check that the reset email arrives and works.
+4. Send a message through the contact form and check that it arrives.
+5. Check that the map shows, and scan a guest's QR code at `/checkin`.
+6. Restore a database backup somewhere else once, to prove it works.
 
 ## Known gaps
 
-- There is no "forgot password" page. A host who forgets it cannot get back in without a change in the database.
 - Email addresses are not confirmed at sign-up.
 - Deleting an event does not delete its photo files from storage.
 - The privacy policy and terms are drafts for a lawyer to review.
