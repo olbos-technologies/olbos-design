@@ -13,4 +13,22 @@ export const signupSchema = z.object({
   password: z.string().min(8, "At least 8 characters"),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().email("Enter a valid email"),
+});
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z
+  .object({
+    password: z.string().min(8, "At least 8 characters").max(128, "At most 128 characters"),
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, {
+    path: ["confirm"],
+    message: "The two passwords don't match",
+  });
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
 export type SignupInput = z.infer<typeof signupSchema>;

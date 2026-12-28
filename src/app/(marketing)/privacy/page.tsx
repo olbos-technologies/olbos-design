@@ -38,7 +38,7 @@ export default function PrivacyPage() {
       <h2>Other companies</h2>
       <ul>
         <li>Hosting and storage companies keep the website, its data and photos for us.</li>
-        <li>An email company, Resend, delivers reply confirmations and messages sent through our contact form.</li>
+        <li>An email company, Resend, delivers password reset emails, reply confirmations and messages sent through our contact form.</li>
         <li>An invitation with an address shows a Google map. Google then receives your internet address and the place shown.</li>
         <li>If a host signs in with Google, Google shares their name, email address and picture with us.</li>
       </ul>
