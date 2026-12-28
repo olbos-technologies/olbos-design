@@ -6,16 +6,12 @@ import { VenueMap } from "@/components/invitation/venue-map";
 import { BackgroundEffect } from "@/components/invitation/background-effect";
 import type { InvitationTemplateProps } from "@/components/invitation/types";
 import { themeStyleVars, heroFontClass } from "@/lib/theme-tokens";
+import { formatEventDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function NavyTemplate({ event, content, theme, rsvpSlot }: InvitationTemplateProps) {
   const startDate = new Date(event.startAt);
-  const dateLabel = startDate.toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  const dateLabel = formatEventDate(event.startAt, event.timezone);
   const GOLD = theme.colors.primary;
   const SILVER = theme.colors.secondary;
 

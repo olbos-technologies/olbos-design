@@ -7,6 +7,7 @@ export const DEFAULT_THEME_BY_TEMPLATE: Record<string, string> = {
   floral: "floral-romance",
   minimal: "minimal-emerald",
   navy: "navy-elegance",
+  botanical: "botanical-garland",
 };
 
 export const FALLBACK_THEME_KEY = "luxury-blush";

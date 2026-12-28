@@ -1,20 +1,21 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { brand, isSiamsil } from "@/lib/brand";
 
 const COLUMNS = [
   {
     title: "Product",
     links: [
-      { label: "Templates", href: "#templates" },
-      { label: "Pricing", href: "#pricing" },
-      { label: "RSVP & Check-in", href: "#features" },
+      { label: "Templates", href: "/#templates" },
+      ...(brand.billing ? [{ label: "Pricing", href: "/#pricing" }] : []),
+      { label: "RSVP & Check-in", href: "/#features" },
     ],
   },
   {
     title: "Company",
     links: [
-      { label: "Contact", href: "#contact" },
-      { label: "FAQ", href: "#faq" },
+      { label: "Contact", href: "/#contact" },
+      { label: "FAQ", href: "/#faq" },
     ],
   },
   {
@@ -34,8 +35,7 @@ export function MarketingFooter() {
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-              A premium event management and digital invitation platform for weddings,
-              milestones, and unforgettable gatherings.
+              {brand.footerBlurb}
             </p>
           </div>
           {COLUMNS.map((col) => (
@@ -57,8 +57,8 @@ export function MarketingFooter() {
           ))}
         </div>
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border/60 pt-6 text-sm text-muted-foreground sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} OLBOS DESIGN. All rights reserved.</p>
-          <p className="font-script text-lg text-champagne">Crafted for every celebration</p>
+          <p>&copy; {new Date().getFullYear()} {brand.copyright}. All rights reserved.</p>
+          <p className={isSiamsil ? "" : "font-script text-lg text-champagne"}>{brand.footerLine}</p>
         </div>
       </div>
     </footer>

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { BackgroundEffect } from "@/components/invitation/background-effect";
+import { TemplatePicture } from "@/components/marketing/template-picture";
+import { isSiamsil } from "@/lib/brand";
 import { Badge } from "@/components/ui/badge";
 import type { TEMPLATE_DEFINITIONS } from "@/lib/templates";
 
@@ -26,6 +28,7 @@ export function TemplateGalleryCard({
       className="group overflow-hidden rounded-2xl border border-border/60 bg-card transition-shadow hover:shadow-xl hover:shadow-champagne/10"
     >
       <div className="relative aspect-[4/5] w-full overflow-hidden" style={{ background: template.swatch }}>
+        {isSiamsil && <TemplatePicture templateKey={template.key} />}
         <BackgroundEffect type={template.previewEffect} />
         <div className="absolute top-3 left-3 flex gap-1.5">
           {template.isPopular && (

@@ -34,6 +34,17 @@ type ThemeSeed = {
 // below, but any script-capable layout could offer it as an alternate.
 export const THEMES: ThemeSeed[] = [
   {
+    key: "botanical-garland",
+    name: "Botanical Garland",
+    description: "Warm cream and deep plum with garden flowers.",
+    category: "FLORAL",
+    tokens: {
+      colors: { background: "#ecdcc4", primary: "#5c3339", secondary: "#b98a3c", text: "#2f2422", border: "#5c3339" },
+      typography: { heroFont: "display" },
+    },
+    swatch: "linear-gradient(135deg, #ecd9bf 0%, #d9a07f 55%, #5c3339 100%)",
+  },
+  {
     key: "luxury-blush",
     name: "Luxury Blush",
     description: "Romantic cream and rose-gold elegance with refined serif typography.",

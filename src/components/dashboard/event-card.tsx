@@ -117,7 +117,7 @@ export function EventCard({ event }: EventCardProps) {
       <div className="mt-4 space-y-1.5 text-sm text-muted-foreground">
         <div className="flex items-center gap-2">
           <Calendar className="h-3.5 w-3.5" />
-          {formatDateRange(event.startAt, event.endAt)}
+          {formatDateRange(event.startAt, event.endAt, event.timezone)}
         </div>
         <div className="flex items-center gap-2">
           <Users className="h-3.5 w-3.5" />

@@ -4,6 +4,7 @@ import { ModernTemplate } from "@/components/invitation/templates/modern";
 import { FloralTemplate } from "@/components/invitation/templates/floral";
 import { MinimalTemplate } from "@/components/invitation/templates/minimal";
 import { NavyTemplate } from "@/components/invitation/templates/navy";
+import { BotanicalTemplate } from "@/components/invitation/templates/botanical";
 import type { InvitationTemplateProps } from "@/components/invitation/types";
 import type { TemplateKey } from "@/lib/templates";
 
@@ -13,6 +14,7 @@ export const TEMPLATE_COMPONENTS: Record<TemplateKey, ComponentType<InvitationTe
   floral: FloralTemplate,
   minimal: MinimalTemplate,
   navy: NavyTemplate,
+  botanical: BotanicalTemplate,
 };
 
 export function getTemplateComponent(key: string) {

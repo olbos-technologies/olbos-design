@@ -4,11 +4,12 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { TEMPLATE_DEFINITIONS } from "../src/lib/templates";
 import { EMPTY_INVITATION_CONTENT, type InvitationContent } from "../src/validations/invitation";
 import { DEFAULT_THEME_BY_TEMPLATE, FALLBACK_THEME_KEY } from "../src/lib/theme-defaults";
+import { brand } from "../src/lib/brand";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const db = new PrismaClient({ adapter });
 
-const DEMO_HOST_EMAIL = "demo@olbosevent.com";
+const DEMO_HOST_EMAIL = brand.demoEmail;
 
 type DemoEvent = {
   templateKey: string;
@@ -31,11 +32,33 @@ function gallery(key: string) {
 
 const DEMOS: DemoEvent[] = [
   {
+    templateKey: "botanical",
+    slug: "demo-botanical",
+    title: "Esther & David's Wedding",
+    eventTypeKey: "WEDDING",
+    startAt: new Date("2027-07-17T16:00:00Z"),
+    venueName: "Garden Hall",
+    venueAddress: "100 Example Street, Tulsa, OK",
+    content: content({
+      hostNames: "Esther Niang and David Khai",
+      greeting: "Together with our families, we invite you to celebrate our wedding day.",
+      dressCode: "Traditional or formal",
+      schedule: [
+        { time: "11:00 AM", title: "Ceremony" },
+        { time: "12:30 PM", title: "Lunch" },
+        { time: "2:00 PM", title: "Music and celebration" },
+      ],
+      storyTimeline: [{ date: "2023", title: "First met" }, { date: "2026", title: "Engaged" }],
+      galleryUrls: gallery("botanical"),
+      showEnvelopeIntro: false,
+    }),
+  },
+  {
     templateKey: "luxury",
     slug: "demo-luxury",
     title: "Amara & Julian's Wedding",
     eventTypeKey: "WEDDING",
-    startAt: new Date("2026-10-17T22:00:00Z"),
+    startAt: new Date("2027-10-16T22:00:00Z"),
     venueName: "The Wildflower Conservatory",
     venueAddress: "482 Botanical Way, Austin, TX",
     content: content({
@@ -57,7 +80,7 @@ const DEMOS: DemoEvent[] = [
       storyTimeline: [
         { date: "June 2021", title: "First Met", description: "A chance introduction at a mutual friend's rooftop dinner." },
         { date: "March 2024", title: "The Proposal", description: "Julian proposed at sunrise on the same rooftop, four years later." },
-        { date: "October 2026", title: "The Wedding", description: "Surrounded by everyone we love, we say 'I do.'" },
+        { date: "October 2027", title: "The Wedding", description: "Surrounded by everyone we love, we say 'I do.'" },
       ],
       galleryUrls: gallery("luxury"),
       showEnvelopeIntro: true,
@@ -67,9 +90,9 @@ const DEMOS: DemoEvent[] = [
   {
     templateKey: "modern",
     slug: "demo-modern",
-    title: "Meridian Design Summit 2026",
+    title: "Meridian Design Summit 2027",
     eventTypeKey: "CONFERENCE",
-    startAt: new Date("2026-11-04T17:00:00Z"),
+    startAt: new Date("2027-11-03T16:00:00Z"),
     venueName: "Meridian Convention Hall",
     venueAddress: "1200 Harbor Blvd, San Francisco, CA",
     content: content({
@@ -96,7 +119,7 @@ const DEMOS: DemoEvent[] = [
     slug: "demo-floral",
     title: "Priya & Diego's Garden Wedding",
     eventTypeKey: "WEDDING",
-    startAt: new Date("2026-09-12T23:00:00Z"),
+    startAt: new Date("2027-09-11T23:00:00Z"),
     venueName: "Rosewood Garden Estate",
     venueAddress: "77 Blossom Hill Road, Portland, OR",
     content: content({
@@ -116,7 +139,7 @@ const DEMOS: DemoEvent[] = [
       storyTimeline: [
         { date: "May 2022", title: "First Met", description: "Introduced by mutual friends at a garden club plant swap." },
         { date: "February 2025", title: "The Proposal", description: "Diego proposed among the roses on a quiet spring evening." },
-        { date: "September 2026", title: "The Wedding", description: "We say 'I do' surrounded by family, friends, and full bloom." },
+        { date: "September 2027", title: "The Wedding", description: "We say 'I do' surrounded by family, friends, and full bloom." },
       ],
       galleryUrls: gallery("floral"),
       showEnvelopeIntro: true,
@@ -128,7 +151,7 @@ const DEMOS: DemoEvent[] = [
     slug: "demo-minimal",
     title: "Ella's 30th Birthday",
     eventTypeKey: "BIRTHDAY",
-    startAt: new Date("2026-09-26T23:00:00Z"),
+    startAt: new Date("2027-09-25T23:00:00Z"),
     venueName: "The Green Room",
     venueAddress: "515 Pine Street, Seattle, WA",
     content: content({
@@ -152,7 +175,7 @@ const DEMOS: DemoEvent[] = [
     slug: "demo-navy",
     title: "Sterling Charity Gala",
     eventTypeKey: "FUNDRAISER",
-    startAt: new Date("2026-12-06T00:30:00Z"),
+    startAt: new Date("2027-12-05T00:30:00Z"),
     venueName: "The Sterling Ballroom",
     venueAddress: "900 Fifth Avenue, New York, NY",
     content: content({
@@ -178,10 +201,10 @@ const DEMOS: DemoEvent[] = [
 async function main() {
   const host = await db.user.upsert({
     where: { email: DEMO_HOST_EMAIL },
-    update: { name: "OLBOS DESIGN Demo" },
+    update: { name: `${brand.name} Demo` },
     create: {
       email: DEMO_HOST_EMAIL,
-      name: "OLBOS DESIGN Demo",
+      name: `${brand.name} Demo`,
       emailVerified: true,
     },
   });

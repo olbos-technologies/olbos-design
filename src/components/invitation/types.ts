@@ -6,6 +6,7 @@ export interface InvitationEventInfo {
   type: string;
   startAt: string | Date;
   endAt?: string | Date | null;
+  timezone?: string | null;
   venueName?: string | null;
   venueAddress?: string | null;
   venueLat?: number | null;

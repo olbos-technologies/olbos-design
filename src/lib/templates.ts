@@ -2,6 +2,16 @@ import type { BackgroundEffect } from "@/validations/invitation";
 
 export const TEMPLATE_DEFINITIONS = [
   {
+    key: "botanical",
+    name: "Botanical Garland",
+    category: "FLORAL" as const,
+    description: "Hanging flowers over large names, with a menu bar, photo and countdown.",
+    swatch: "linear-gradient(135deg, #ecd9bf 0%, #d9a07f 55%, #5c3339 100%)",
+    previewEffect: "none" as BackgroundEffect,
+    isPopular: true,
+    isNew: true,
+  },
+  {
     key: "luxury",
     name: "Luxury Blush",
     category: "LUXURY" as const,

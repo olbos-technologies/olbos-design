@@ -406,6 +406,7 @@ export function InvitationBuilder({ event }: { event: EventDetail }) {
               type: event.eventType.key,
               startAt: event.startAt,
               endAt: event.endAt,
+              timezone: event.timezone,
               venueName: event.venueName,
               venueAddress: event.venueAddress,
             }}

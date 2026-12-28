@@ -3,11 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutGrid, CalendarDays, CreditCard, ShieldCheck } from "lucide-react";
+import { brand } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-const LINKS = [
+const LINKS: {
+  href: string;
+  label: string;
+  icon: typeof CalendarDays;
+  exact?: boolean;
+  adminOnly?: boolean;
+}[] = [
   { href: "/dashboard", label: "Events", icon: CalendarDays, exact: true },
-  { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
+  ...(brand.billing ? [{ href: "/dashboard/billing", label: "Billing", icon: CreditCard }] : []),
   { href: "/admin", label: "Admin", icon: ShieldCheck, adminOnly: true },
 ];
 

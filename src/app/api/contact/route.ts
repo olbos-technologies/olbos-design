@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { contactSchema } from "@/validations/contact";
 import { resend, FROM_EMAIL, isEmailConfigured } from "@/lib/resend";
+import { isSiamsil, SIAMSIL_EMAIL } from "@/lib/brand";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
@@ -18,14 +19,24 @@ export async function POST(request: NextRequest) {
 
   const { name, email, message } = parsed.data;
 
-  if (isEmailConfigured) {
-    await resend.emails.send({
+  // Never tell someone their message was sent when it was not.
+  const failed = NextResponse.json(
+    { error: isSiamsil ? `We could not send your message. Please email ${SIAMSIL_EMAIL}.` : "We could not send your message. Please try again later." },
+    { status: 503 },
+  );
+  if (!isEmailConfigured) return failed;
+
+  try {
+    const { error } = await resend.emails.send({
       from: FROM_EMAIL,
-      to: process.env.CONTACT_INBOX_EMAIL ?? FROM_EMAIL,
+      to: process.env.CONTACT_INBOX_EMAIL || FROM_EMAIL,
       replyTo: email,
       subject: `New contact message from ${name}`,
       text: `From: ${name} <${email}>\n\n${message}`,
     });
+    if (error) return failed;
+  } catch {
+    return failed;
   }
 
   return NextResponse.json({ ok: true });
