@@ -2,11 +2,17 @@ import "server-only";
 import { db } from "@/lib/db";
 import { requireEventAccess } from "@/server/auth-helpers";
 import { getTemplateDefinition } from "@/lib/templates";
+import { deleteDroppedPhotos, galleryOf } from "@/server/photo-service";
 import { resolveTheme } from "@/server/theme-service";
 import type { UpdateInvitationPayload } from "@/validations/invitation";
 
 export async function updateInvitation(eventId: string, input: UpdateInvitationPayload) {
   const { event } = await requireEventAccess(eventId);
+
+  // Read the old photos first, so the ones taken out can be deleted after the save.
+  const before = input.content
+    ? await db.invitation.findUnique({ where: { eventId: event.id }, select: { content: true } })
+    : null;
 
   let templateId: string | undefined;
   if (input.templateKey) {
@@ -31,7 +37,7 @@ export async function updateInvitation(eventId: string, input: UpdateInvitationP
     themeUpdate = { themeId: theme.id, theme: theme.tokens as object };
   }
 
-  return db.invitation.update({
+  const saved = await db.invitation.update({
     where: { eventId: event.id },
     data: {
       ...(templateId ? { templateId } : {}),
@@ -41,4 +47,13 @@ export async function updateInvitation(eventId: string, input: UpdateInvitationP
     },
     include: { template: true, selectedTheme: true },
   });
+
+  if (input.content) {
+    await deleteDroppedPhotos(event.id, galleryOf(before?.content), [
+      ...input.content.galleryUrls,
+      event.coverImageUrl,
+    ]);
+  }
+
+  return saved;
 }

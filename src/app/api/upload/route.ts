@@ -1,26 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { requireUser } from "@/server/auth-helpers";
+import { requireEventAccess } from "@/server/auth-helpers";
 import { createUploadUrl } from "@/lib/s3";
 import { handleApiError } from "@/lib/api-error";
 import { rateLimit } from "@/lib/rate-limit";
 
 const uploadRequestSchema = z.object({
-  folder: z.enum(["events", "guests", "avatars"]),
+  eventId: z.string().min(1).max(64),
   contentType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]),
 });
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireUser();
+    const json = await request.json();
+    const { eventId, contentType } = uploadRequestSchema.parse(json);
+    const { user, event } = await requireEventAccess(eventId);
     const { allowed } = await rateLimit({ key: `upload:${user.id}`, limit: 30, windowSeconds: 60 });
     if (!allowed) {
       return NextResponse.json({ error: "Too many uploads. Try again shortly." }, { status: 429 });
     }
 
-    const json = await request.json();
-    const { folder, contentType } = uploadRequestSchema.parse(json);
-    const result = await createUploadUrl({ folder, contentType });
+    const result = await createUploadUrl({ eventId: event.id, contentType });
     return NextResponse.json(result);
   } catch (error) {
     return handleApiError(error);

@@ -337,7 +337,7 @@ export function InvitationBuilder({ event }: { event: EventDetail }) {
           <div className="flex items-center justify-between">
             <h3 className="font-display text-lg font-semibold">Gallery</h3>
             <ImageUploader
-              folder="events"
+              eventId={event.id}
               label="Add photo"
               onUploaded={(url) => form.setValue("galleryUrls", [...galleryUrls, url])}
             />

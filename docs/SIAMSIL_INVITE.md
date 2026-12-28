@@ -14,7 +14,7 @@ Give it its own copies of these. Do not share them with the live Siamsil Literat
 |---|---|
 | PostgreSQL 16 | Accounts, events, guests and replies. Turn on daily backups. |
 | Redis 7 | Limits repeated requests. Replies fail if it is down. |
-| S3-compatible storage | Photos. The bucket must allow public reading, and uploads (`PUT`) from `https://invite.siamsil.org` in its CORS settings. |
+| S3-compatible storage | Photos. The bucket must allow public reading, and uploads (`PUT`) from `https://invite.siamsil.org` in its CORS settings. The access key needs to read, write, list and delete in this bucket only. |
 | Resend account | Password resets, reply confirmations and the contact form. Verify `siamsil.org` there first. |
 
 ## 2. DNS
@@ -64,7 +64,7 @@ docker run --rm --network <the Coolify network> -e DATABASE_URL -e NEXT_PUBLIC_B
 
 ## 5. Check before telling anyone
 
-1. Create an account, make an event, add a photo and publish it.
+1. Create an account, make an event, add a photo and publish it. Delete a test event and check that its photo address stops working.
 2. Open the link on a phone and reply. Check that the confirmation email arrives.
 3. Sign out, choose "Forgot password?" and check that the reset email arrives and works.
 4. Send a message through the contact form and check that it arrives.
@@ -74,5 +74,6 @@ docker run --rm --network <the Coolify network> -e DATABASE_URL -e NEXT_PUBLIC_B
 ## Known gaps
 
 - Email addresses are not confirmed at sign-up.
-- Deleting an event does not delete its photo files from storage.
+- A photo removed from an invitation is deleted when the invitation is saved. A photo uploaded but never
+  saved stays until its event is deleted.
 - The privacy policy and terms are drafts for a lawyer to review.
